@@ -1,0 +1,90 @@
+# Projects.nvim - library-like extensible project management
+
+Aimed at being a flexible library, so developers can solve the core aspects of
+editor and task execution in projects without going deep into build system or
+configuration management and staying out of the way:
+* 1. filepath storage and lookup
+* 2. root + workspaces
+* 3. env + vars
+* 4. exec, tasks + launching (with and without shell)
+* 5. ui, ux with state persistence
+
+User is responsible to create cmds for execution in shell or non-shell
+and responsible for project content, not plugin.
+Plugin responsible for path creation and hashing with lookups to simplify
+common path hackery.
+
+When in doubt, use a configuration and build system instead of this plugin.
+
+## Requirements
+
+```lua
+assert(vim.version().minor >= 12)
+--cli test via :lua assert(vim.version().minor >= 12)
+```
+
+## Usage
+
+Lazy
+```
+{ 'matu3ba/project.nvim', branch = 'main', lazy = true },
+```
+
+**It is expected that you customize this plugin** to your workflows, since
+for simplicity this plugins defaults to `project = cwd` of the window and the project
+storage and links also depend currently on the absolute project path.
+
+Example is to get slots 1-6 for files and shell on `<leader>-m +
+uiojlk`,`<leader>-uiojlk` and `<leader>-c + uiojlk` is to use
+```
+require('project.l4_keys').setup()
+```
+
+## Development
+
+```sh
+nvim --headless --clean -l test/test_runner.lua
+DEBUG=1 nvim --headless --clean -l test/test_runner.lua
+find . -name "*.lua" | entr -c nvim --headless --clean -l test/test_runner.lua
+```
+
+
+### Config
+
+Lazy
+```lua
+-- ~/.config/nvim/lua/my_plugins.lua
+{
+  { 'matu3ba/project.nvim', branch = 'main', lazy = true, dev = true },
+}
+
+-- $cat ~/.config/nvim/init.lua | grep -A 7 lazy_opts
+local lazy_opts = {
+  rocks = { enabled = false },
+  lockfile = vim.fn.expand '~/dotfiles/.config/nvim/lazy-lock.json',
+  dev = {
+    path = '~/my',
+    fallback = true,
+  },
+}
+require('lazy').setup('my_plugins', lazy_opts)
+-- (omitted)
+```
+
+### Design
+
+Layered design
+Layer | File                    | Function
+----  | -----                   | -----
+0     | lua/project/l0_io.lua   | Input and output functions.
+1     | lua/project/l1_proj.lua | Project files path and linkage, repair.
+2     | lua/project/l2_pl.lua   | Project payload/content reading/writing.
+3     | lua/project/l3_eval.lua | Project payload/content evaluation.
+4     | lua/project/l4_keys.lua | Key bindings with application logic.
+
+## Plans
+* cwd-relative basic shell + cmd sending, including from line under cursor and block selection
+* cwd-relative cmd exec, including from line under cursor
+* project multi-storage: per line json, per line file
+* optional namespaces and names and filters
+* standard things to inspect project state, manually copy-paste commands
