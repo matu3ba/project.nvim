@@ -6,6 +6,7 @@
 --=imports
 --=tests_state
 --=functions
+--=tests_setup
 --=tests_exec
 --=tests_result
 
@@ -487,6 +488,10 @@ local function run_tests()
     if vim.startswith(f, pfx) then assert_eq(true, vim.uv.fs_rename(dir .. '/' .. f, dir .. '/' .. f:sub(#pfx + 1)), string.format("Restore rename '%s'", f)) end
   end
 end
+
+--=tests_setup
+vim.fn.mkdir(vim.fn.stdpath 'state', 'p')
+vim.fn.mkdir(vim.fn.stdpath 'data', 'p')
 
 --=tests_exec
 run_tests()

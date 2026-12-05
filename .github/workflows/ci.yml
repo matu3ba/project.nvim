@@ -35,4 +35,4 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run tests
-        run: nvim --headless --clean -l tests/test_runner.lua
+        run: nvim --headless --clean -l test/test_runner.lua
