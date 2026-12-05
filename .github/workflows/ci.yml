@@ -24,8 +24,16 @@ jobs:
         version: [stable, nightly]
 
     steps:
+      - name: debug tests1
+        run: |
+          ls -la test/
+
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: debug tests2
+        run: |
+          ls -la test/
 
       - name: Setup Neovim (${{ matrix.version }})
         uses: rhysd/action-setup-vim@v1
@@ -33,6 +41,10 @@ jobs:
           neovim: true
           version: ${{ matrix.version }}
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: debug tests3
+        run: |
+          ls -la test/
 
       - name: Run tests
         run: |
