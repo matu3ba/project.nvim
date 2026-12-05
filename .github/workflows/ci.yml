@@ -30,4 +30,4 @@ jobs:
         with:
           neovim: true
           version: ${{ matrix.version }}
-      - run: DEBUG=1 nvim --headless --clean -l test/test_runner.lua 2>&1
+      - run: DEBUG=1 nvim --headless --clean -l test/test_runner.lua
