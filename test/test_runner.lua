@@ -27,13 +27,15 @@ local l3_eval = require 'project.l3_eval'
 local failures = 0
 
 --=functions
+local function out(str) io.stdout:write(str .. '\n') end
+
 local function debug_print(str)
-  if is_debug then print(str) end
+  if is_debug then out(str) end
 end
 
 local function assert_eq(expected, actual, desc)
   if expected ~= actual then
-    print(string.format("❌ FAIL: '%s | Exp: '%q' | Act: '%q'", desc, expected, actual))
+    out(string.format("❌ FAIL: '%s | Exp: '%q' | Act: '%q'", desc, expected, actual))
     failures = failures + 1
   else
     debug_print(string.format('✅ PASS: %s', desc))
@@ -42,7 +44,7 @@ end
 
 local function assert_deep_eq(expected, actual, desc)
   if not vim.deep_equal(expected, actual) then
-    print(string.format("❌ FAIL: '%s' | Exp: '%s' | Act: '%s'", desc, vim.inspect(expected), vim.inspect(actual)))
+    out(string.format("❌ FAIL: '%s' | Exp: '%s' | Act: '%s'", desc, vim.inspect(expected), vim.inspect(actual)))
     failures = failures + 1
   else
     debug_print(string.format('✅ PASS: %s', desc))
