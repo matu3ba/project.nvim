@@ -1,8 +1,8 @@
-# Projects.nvim - library-like extensible project management
+# Projects.nvim
 
-Aimed at being a flexible library, so developers can solve the core aspects of
-editor and task execution in projects without going deep into build system or
-configuration management and staying out of the way:
+Flexible library for developers to solve the core aspects of editor and task
+execution in projects without going deep into build system or configuration
+management and staying out of the way:
 * 1. filepath storage and lookup
 * 2. root + workspaces
 * 3. env + vars
@@ -71,7 +71,7 @@ require('lazy').setup('my_plugins', lazy_opts)
 -- (omitted)
 ```
 
-### Design
+## Design
 
 Layered design
 Layer | File                    | Function
@@ -88,3 +88,13 @@ Layer | File                    | Function
 * project multi-storage: per line json, per line file
 * optional namespaces and names and filters
 * standard things to inspect project state, manually copy-paste commands
+
+## Inspiration
+1. Mostly inspired daily usage harpoon for years and tailoring
+   * clear layering and no one fat json for lookup, editing  and cmd execution
+2. Looking into complexity of various configuration and build system (k8s, nix, zig, etc)
+   * deciding what not to build
+3. In spirit of mini.nvim, but different files for users
+   * user must build their own logic for common workflows
+4. Usage of various shells for various config and build systems
+   * just another tool to automate workflows
