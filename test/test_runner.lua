@@ -501,5 +501,5 @@ if failures > 0 then
   vim.cmd.cquit()
 else
   debug_print 'Result: OK.'
-  os.exit(0)
+  -- os.exit(0) -- a call to os.exit(0) does not flush neovim buffers
 end
