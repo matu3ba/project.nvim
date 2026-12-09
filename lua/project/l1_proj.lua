@@ -25,7 +25,7 @@ M.get_project_root = function(filepath)
 
   local function run(cmd)
     local ok, obj = pcall(function() return vim.system(cmd, { text = true, cwd = dir }):wait() end)
-    return (ok and obj and obj.code == 0) and vim.trim(obj.stdout) or ''
+    return (ok and obj and obj.code == 0 and obj.stdout) and vim.trim(obj.stdout) or ''
   end
   local jj = run { 'jj', 'root' }
   if jj ~= '' then return vim.fs.abspath(jj) end
@@ -33,6 +33,13 @@ M.get_project_root = function(filepath)
   if git ~= '' then return vim.fs.abspath(git) end
   return dir
 end
+
+-- Return normalized the absolute path of path.
+-- Does not work on with UNC paths on Windows.
+-- UNC paths must be handled seperately.
+---@param path string Path to file or directory.
+---@return string
+M.norm_abspath = function(path) return vim.fs.normalize(vim.fs.abspath(path)) end
 
 -- Return projects filepath.
 M.projects_filepath = function() return vim.fn.stdpath 'state' .. '/projects.txt' end

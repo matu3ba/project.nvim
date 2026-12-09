@@ -25,8 +25,8 @@ local handlers = {
   cmd = function(payload, key)
     local existing_buf = term_bufs[key]
     if existing_buf and vim.api.nvim_buf_is_valid(existing_buf) then
-      local chan = vim.bo[existing_buf].channel
-      if chan and vim.fn.jobwait({ chan }, 0)[1] == -1 then
+      local chan = math.floor(vim.bo[existing_buf].channel)
+      if chan > 0 and vim.fn.jobwait({ chan }, 0)[1] == -1 then
         vim.api.nvim_set_current_buf(existing_buf)
         return 0
       end

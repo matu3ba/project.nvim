@@ -34,5 +34,19 @@ jobs:
           version: ${{ matrix.version }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Install emmylua_check
+        if: matrix.version == 'nightly'
+        uses: taiki-e/cache-cargo-install-action@v2
+        with:
+          tool: emmylua_check@0.25.1,stylua@2.0.2
+
+      - name: Check formatting
+        if: matrix.version == 'nightly'
+        run: stylua --check .
+
       - name: Run tests
         run: nvim --headless --clean -l test/test_runner.lua
+
+      - name: Run type checks
+        if: matrix.version == 'nightly'
+        run: ./nvim.sh "$(command -v nvim)"

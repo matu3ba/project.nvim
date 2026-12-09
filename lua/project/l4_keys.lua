@@ -16,14 +16,15 @@ local function current_project()
   -- local bufname = vim.bo[0].buftype == '' and vim.api.nvim_buf_get_name(0) or ''
   local editor_cwd = vim.fn.getcwd()
   local root = l1_proj.get_project_root(editor_cwd)
-  local hash = vim.fn.sha256(root):sub(1, 16)
-  return hash, root
+  local abs_root = l1_proj.norm_abspath(root)
+  local hash = vim.fn.sha256(abs_root):sub(1, 16)
+  return hash, abs_root
 end
 
 ---@param slot integer 1..6
 M.mark_file = function(slot)
-  local path = vim.api.nvim_buf_get_name(0)
-  if path == '' then return end
+  local path = l1_proj.norm_abspath(vim.api.nvim_buf_get_name(0))
+  if vim.bo[0].buftype ~= '' or path == '' then return end
 
   local hash, root = current_project()
   l1_proj.add_project(root)

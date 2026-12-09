@@ -5,7 +5,8 @@
   },
   "workspace": {
     "ignoreDir": [ ".git", ".github", "doc" ],
-    "library": [ "$VIMRUNTIME" ]
+    "library": [ "$VIMRUNTIME" ],
+    "workspaceRoots": [ "lua", "test" ]
   },
   "format": {
     "externalTool": {
