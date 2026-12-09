@@ -46,6 +46,7 @@ require('project.l4_keys').setup()
 nvim --headless --clean -l test/test_runner.lua
 DEBUG=1 nvim --headless --clean -l test/test_runner.lua
 find . -name "*.lua" | entr -c nvim --headless --clean -l test/test_runner.lua
+./nvim.sh
 ```
 
 
