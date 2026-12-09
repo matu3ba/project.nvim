@@ -38,7 +38,13 @@ jobs:
         if: matrix.version == 'nightly'
         uses: taiki-e/cache-cargo-install-action@v2
         with:
-          tool: emmylua_check@0.25.1,stylua@2.0.2
+          tool: emmylua_check@0.25.1
+
+      - name: Install stylua
+        if: matrix.version == 'nightly'
+        uses: taiki-e/cache-cargo-install-action@v2
+        with:
+          tool: stylua@2.0.2
 
       - name: Check formatting
         if: matrix.version == 'nightly'
