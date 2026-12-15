@@ -4,13 +4,8 @@
 # shellcheck disable=SC3040
 set -euo pipefail
 
-if [ -n "${1:-}" ]; then
-    NVIM_BIN="$1"
-elif command -v nvim >/dev/null 2>&1; then
-    NVIM_BIN="$(command -v nvim)"
-else
-    NVIM_BIN="$HOME/.local/nvim-master/bin/nvim"
-fi
+NVIM_BIN="${1:-$HOME/.local/nvim-master/bin/nvim}"
+test -x "$NVIM_BIN" || NVIM_BIN="$(command -v nvim)" || { echo "Error: nvim not found" >&2; exit 1; }
 
 if ! command -v emmylua_check >/dev/null 2>&1; then
     printf 'Error: emmylua_check not in PATH.\n' >&2

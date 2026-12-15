@@ -42,7 +42,7 @@ end
 M.norm_abspath = function(path) return vim.fs.normalize(vim.fs.abspath(path)) end
 
 -- Return projects filepath.
-M.projects_filepath = function() return vim.fn.stdpath 'state' .. '/projects.txt' end
+M.projects_filepath = function() return vim.fs.joinpath(vim.fn.stdpath 'state', '/projects.txt') end
 
 -- Return project filepath to configuration.
 ---@param root_dir string Directory filepath of project.
@@ -50,7 +50,7 @@ M.project_filepath = function(root_dir)
   -- print(string.len(root_dir)) -- debug
   -- print(string.byte(root_dir, 1)) -- debug
   local state_dir = vim.fn.stdpath 'state'
-  return state_dir .. '/project_' .. vim.fn.sha256(root_dir):sub(1, 16) .. '.txt'
+  return vim.fs.joinpath(state_dir, 'project_' .. vim.fn.sha256(root_dir):sub(1, 16) .. '.txt')
 end
 
 -- Return project filepath directly from 16-char projecthash.
@@ -84,7 +84,7 @@ M.add_project = function(root_dir)
   local projects_filepa = M.projects_filepath()
   if not vim.uv.fs_stat(projects_filepa) then l0_io.write_file(projects_filepa, '') end
 
-  local hash = vim.fn.sha256(root_dir):sub(1, 16)
+  local projecthash = vim.fn.sha256(root_dir):sub(1, 16)
   local buf, err1 = l0_io.read_file(projects_filepa)
   assert(err1 == nil, string.format("can not open '%s': '%s'", M.projects_filepath(), err1))
   local records, _state, start_offset = l0_io.records(buf, 0)
@@ -92,7 +92,7 @@ M.add_project = function(root_dir)
   for _next_offset, offset_sha, len_sha, offset_path, len_path in records, buf, start_offset do
     local raw_sha = string.sub(buf, offset_sha + 1, offset_sha + len_sha)
     local raw_path = string.sub(buf, offset_path + 1, offset_path + len_path)
-    if hash == raw_sha then
+    if projecthash == raw_sha then
       assert(root_dir == raw_path)
       return 1 -- error.project_entry_already_existing
     end
@@ -105,7 +105,7 @@ M.add_project = function(root_dir)
   -- workaround emmylua-analyzer-rust regression from 0.25.1 likely fixed already
   ---@type fun(fd: file, offset: integer, sha: string, payload: string): integer
   local write, writer_fd, offset = l0_io.writer(fd, next_offset)
-  offset = write(writer_fd, offset, hash, root_dir)
+  offset = write(writer_fd, offset, projecthash, root_dir)
   writer_fd:close()
 
   local proj_file = M.project_filepath(root_dir)
@@ -123,7 +123,7 @@ end
 M.rem_project = function(root_dir)
   assert(vim.fs.abspath(root_dir) == root_dir, 'root_dir must be absolute path')
 
-  local hash = vim.fn.sha256(root_dir):sub(1, 16)
+  local projecthash = vim.fn.sha256(root_dir):sub(1, 16)
   local buf, err = l0_io.read_file(M.projects_filepath())
   assert(err == nil)
 
@@ -133,7 +133,7 @@ M.rem_project = function(root_dir)
   for _next_offset, offset_sha, len_sha, offset_path, len_path in next, buf_iter, start_offset do
     local raw_sha = string.sub(buf, offset_sha + 1, offset_sha + len_sha)
     local raw_path = string.sub(buf, offset_path + 1, offset_path + len_path)
-    if hash == raw_sha then
+    if projecthash == raw_sha then
       assert(root_dir == raw_path)
       found = true
     else
@@ -176,10 +176,10 @@ local function reconcile_projects(fix)
         if not off_sha then
           dirty_projects = true
         else
-          local hash = string.sub(buf, off_sha + 1, off_sha + len_sha)
+          local projecthash = string.sub(buf, off_sha + 1, off_sha + len_sha)
           local path = string.sub(buf, off_path + 1, off_path + len_path)
-          if path ~= '' and vim.fn.sha256(path):sub(1, 16) == hash then
-            proj_items[hash] = path
+          if path ~= '' and vim.fn.sha256(path):sub(1, 16) == projecthash then
+            proj_items[projecthash] = path
           else
             dirty_projects = true
           end
@@ -197,9 +197,9 @@ local function reconcile_projects(fix)
       if not name then break end
       if ftype == 'file' and vim.startswith(name, 'project_') then
         local fullpath = state_dir .. '/' .. name
-        local hash = (#name == 28 and name:sub(-4) == '.txt') and name:sub(9, 24) or ''
-        if hash:match '^[0-9a-f]+$' then
-          proj_files[hash] = fullpath
+        local projecthash = (#name == 28 and name:sub(-4) == '.txt') and name:sub(9, 24) or ''
+        if projecthash:match '^[0-9a-f]+$' then
+          proj_files[projecthash] = fullpath
         else
           if not fix then return 1, 'error: Non-conform file ' .. name end
           vim.uv.fs_unlink(fullpath)
@@ -211,17 +211,17 @@ local function reconcile_projects(fix)
   if dirty_projects and not fix then return 1, 'error: Malformed entries in projects.txt.' end
   if not projects_exists and next(proj_files) ~= nil and not fix then return 1, 'error: Orphaned project files without projects.txt.' end
 
-  for hash, fullpath in pairs(proj_files) do
-    if not proj_items[hash] then
-      if not fix then return 1, 'error: Orphaned project file for ' .. hash end
+  for projecthash, fullpath in pairs(proj_files) do
+    if not proj_items[projecthash] then
+      if not fix then return 1, 'error: Orphaned project file for ' .. projecthash end
       vim.uv.fs_unlink(fullpath)
     end
   end
 
-  for hash in pairs(proj_items) do
-    if not proj_files[hash] then
-      if not fix then return 1, 'error: Missing project file for ' .. hash end
-      proj_items[hash] = nil
+  for projecthash in pairs(proj_items) do
+    if not proj_files[projecthash] then
+      if not fix then return 1, 'error: Missing project file for ' .. projecthash end
+      proj_items[projecthash] = nil
       dirty_projects = true
     end
   end
@@ -230,8 +230,8 @@ local function reconcile_projects(fix)
     local out = {}
     local hashes = vim.tbl_keys(proj_items)
     table.sort(hashes)
-    for _, hash in ipairs(hashes) do
-      out[#out + 1] = hash .. ':' .. proj_items[hash]
+    for _, projecthash in ipairs(hashes) do
+      out[#out + 1] = projecthash .. ':' .. proj_items[projecthash]
     end
     l0_io.write_file(projects_path, table.concat(out, '\n'))
   end

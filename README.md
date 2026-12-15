@@ -19,8 +19,8 @@ When in doubt, use a configuration and build system instead of this plugin.
 ## Requirements
 
 ```lua
-assert(vim.version().minor >= 12)
---cli test via :lua assert(vim.version().minor >= 12)
+assert(vim.version().minor >= 13)
+--cli test via :lua assert(vim.version().minor >= 13)
 ```
 
 ## Usage
@@ -34,11 +34,14 @@ Lazy
 for simplicity this plugins defaults to `project = cwd` of the window and the project
 storage and links also depend currently on the absolute project path.
 
-Example is to get slots 1-6 for files and shell on `<leader>-m +
-uiojlk`,`<leader>-uiojlk` and `<leader>-c + uiojlk` is to use
+Example
 ```
 require('project.l4_keys').setup()
 ```
+provides
+* slots 1-6 for file marking via `<leader>-m + uiojlk` and selection via `<leader>-uiojlk`
+* slots 7-12 for term creation via `<leader>-c + uiojlk` and selection sending/line sending via `; + uiojlk`
+* slots 13-18 for space-seperated cmd/json selection and sending/line process creation via `, + uiojlk` (beta)
 
 ## Development
 
@@ -47,6 +50,7 @@ nvim --headless --clean -l test/test_runner.lua
 DEBUG=1 nvim --headless --clean -l test/test_runner.lua
 find . -name "*.lua" | entr -c nvim --headless --clean -l test/test_runner.lua
 ./nvim.sh
+stylua --check .
 ```
 
 
